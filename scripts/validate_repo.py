@@ -43,6 +43,9 @@ TEMPLATE_TO_SCRIPT = {
     "transient-stability-analysis": "transient_stability.py",
     "renewable-grid-integration": "renewable_integration.py",
     "load-modeling": "load_modeling.py",
+    "simulink-headless-modeling": "simulink_modeling.py",
+    "simulink-mask-drawing": "mask_drawing.py",
+    "simulink-model-verification": "model_verification.py",
 }
 
 

@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "name": "电压测量回路掩膜图标（单画布 MaskDisplay 绘制，R2020b 实测）",
+    "block": "my_model/VoltageLoop",
+    "notes": "block 请改成实际块路径 '<model>/<block>'；R2020b 实测：颜色须用完整名（color('black')），掩膜内不要写中文（渲染为 ???），plot 只接受数值参数，text 只接受 3 个参数。"
+  },
+  "icon": {
+    "frame": false,
+    "opaque": false,
+    "apply_mask": false
+  },
+  "ports": {
+    "inputs": ["U+", "U-"],
+    "outputs": ["Iout"]
+  },
+  "draw": [
+    {"op": "color", "value": "k"},
+    {"op": "plot", "points": [[0.06, 0.68], [0.26, 0.68], [0.32, 0.84], [0.40, 0.52], [0.48, 0.86], [0.56, 0.54], [0.62, 0.68], [0.94, 0.68]]},
+    {"op": "plot", "points": [[0.06, 0.34], [0.94, 0.34]]},
+    {"op": "plot", "points": [[0.50, 0.68], [0.50, 0.50]]},
+    {"op": "text", "at": [0.62, 0.62], "string": "R"}
+  ]
+}

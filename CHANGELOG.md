@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.1.0] - 2026-12-17
+
+### Added
+
+- 新增 3 个 Simulink 仿真技能（均含 `SKILL.md`、`references/verification.md`、纯标准库脚本、模板；`category: simulink-simulation`；面向 R2020b、无 MATLAB MCP Server 的场景，MATLAB 仅作可选实跑后端）：
+  - `simulink-headless-modeling`：JSON 模型规格 → .m 建模脚本 → 端口元数/布局/脚本 lint → 可选 `matlab -batch` 实跑 .slx、导出 `outputs.csv` 并按终值/超调/上升时间/调节时间验收。模板 `case_rc_step.json`（RC 比例反馈闭环）已在 **MATLAB R2020b 实跑通过**（终值 0.499997、上升 0.55081 s、调节 1.02741 s，`passed=true`）。
+  - `simulink-mask-drawing`：JSON 绘图规格 → MaskDisplay 文本 + `set_param` 片段，内置 R2020b 兼容性 lint；模板 `case_voltage_loop_icon.json` 生成的片段已在 **R2020b 实机** 设置到子系统并导出 PNG（无警告）。实测新增规则：`color` 须用完整颜色名、掩膜文本不接受非 ASCII、`text` 仅 3 参数、过长/越界文字被裁剪、`port_label` 序号不得超过实际端口数。
+  - `simulink-model-verification`：Simulink 导出 CSV 与独立 Python 状态空间/RK4 参考解逐点比对（RMSE/最大误差/相对误差）+ 阶跃响应指标（超调、上升时间、调节时间、稳态误差）按阈值判据；模板 `case_rc_step.json`（一阶 RC）、`case_second_order.json`（二阶 RLC，ζ=0.35）及配套 CSV。
+- `docs/simulink-ecosystem.md`：外部 Simulink 技能生态速览（MathWorks 官方 `simulink-agentic-toolkit`、`simulink/skills`、本机 `simulink-auto-modeling`）与本仓库 3 个技能的定位、选用建议。
+- `scripts/validate_repo.py`：`TEMPLATE_TO_SCRIPT` 登记 3 个新技能的脚本映射（仓库校验现覆盖 8 个技能、11 个模板）。
+
+### Changed
+
+- `README.md`：版本升至 v1.1.0；技能一览与触发词、快速开始、模板基准结果、依赖/边界说明补充 Simulink 三个技能。
+- `docs/CONVENTIONS.md`：`category` 增加 `simulink-simulation`；允许 `templates/` 附带数据文件（如 CSV）；允许 Simulink 技能以 `matlab -batch` 作为可选后端（离线校验不得依赖 MATLAB）。
+
 ## [1.0.0] - 2026-12-17
 
 ### Added

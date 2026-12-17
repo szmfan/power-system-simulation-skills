@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "name": "RLC 二阶欠阻尼阶跃响应 Simulink 导出数据校验（G(s)=4/(s^2+1.4s+4)）",
+    "notes": "wn=2 rad/s、ζ=0.35；理论超调 exp(-πζ/√(1-ζ²))=30.92%，峰值时间 1.603 s，±2%调节时间≈5.5 s。CSV 为解析解 + 0.002 测量噪声（0~10 s）。"
+  },
+  "signal": {
+    "file": "rlc_step_response.csv",
+    "time_col": "time",
+    "value_col": "y"
+  },
+  "reference": {
+    "model": "transfer_function",
+    "num": [
+      4.0
+    ],
+    "den": [
+      1.0,
+      1.4,
+      4.0
+    ],
+    "input": {
+      "type": "step",
+      "amplitude": 1.0,
+      "t_step": 0.0
+    }
+  },
+  "evaluation": {
+    "thresholds": {
+      "rmse_max": 0.005,
+      "max_abs_error_max": 0.01,
+      "relative_rmse_max": 0.01,
+      "overshoot_pct_max": 32.5,
+      "rise_time_s_min": 0.55,
+      "rise_time_s_max": 0.85,
+      "settling_time_s_max": 6.0,
+      "steady_state_rel_error_max": 0.01
+    }
+  },
+  "step_metrics": {
+    "enabled": true,
+    "band_pct": 2.0
+  }
+}

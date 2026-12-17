@@ -25,7 +25,7 @@ display_name_en: Power Flow Analysis # 英文短名
 description: "..."                   # 中英混合触发描述（英文/中文触发词都给，便于检索）
 description_zh: "..."                # 中文描述
 description_en: "..."                # 英文描述
-category: power-simulation           # 本仓库统一为 power-simulation
+category: power-simulation           # power-simulation（电力计算类）或 simulink-simulation（Simulink 仿真类）
 tags: [潮流计算, Newton-Raphson, ...]  # 至少 3 个
 author: szmfan
 agent_created: true
@@ -66,11 +66,13 @@ agent_created: true
 - 支路公共字段：`from`、`to`、`r_pu`、`x_pu`、`b_pu`（**总**充电电纳）、`tap`（from 侧变比，默认 1.0）、`rating_mva`（可选）。
 - 一个算例中恰有一个 `slack`；非平衡母线默认 `pq`。
 - 潮流类算例（`power-flow-analysis`）的 `buses/branches` 字段与 `transient-stability-analysis` 的 `classical` 模型兼容，可直接复用网络数据。
+- Simulink 类技能使用各自的专用规格（模型规格 / 绘图规格 / 校验算例），字段在各自 SKILL.md 的"输入输出"中定义；`templates/` 下可附带配套数据文件（如 `.csv`），但每个技能必须至少有 1 个 `templates/*.json` 模板入口，模板内相对路径按模板 JSON 所在目录解析。
 - 非法输入统一抛 `CaseError` 并以退出码 2 结束，不输出半成品结果。
 
 ## 5. 脚本与命令行约定
 
 - 单文件脚本，位于 `skills/<name>/scripts/`，**只允许标准库 import**（校验器用 AST 检查，白名单为 Python 标准库模块名）。
+- Simulink 类技能允许用 `subprocess` 调用本机 `matlab -batch` 作为**可选**后端（如 `--run-matlab`），但不得把它作为离线校验的前提：没有 MATLAB 时脚本仍须给出准确的静态校验结果（`executed=false`，不谎称已实机验证）。
 - 语法须兼容 **Python 3.8**（校验器用 `ast.parse(feature_version=(3, 8))` 检查）；不使用 `match`、`X | Y` 类型联合语法等 3.10+ 特性。
 - 必须支持：
   - `--case <path>`：读取算例；

@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "name": "RC 电路比例反馈阶跃响应（Kp=1 闭环，纯 Simulink 信号级块）",
+    "model_name": "rc_step_model",
+    "notes": "被控对象（RC 串联电路）开环 G(s)=1/(RCs+1)，R=1Ω、C=0.5F → 1/(0.5s+1)；比例反馈 Kp=1 后闭环 Y/U = Kp·G/(1+Kp·G) = 0.5/(0.25s+1)：终值 0.5，上升时间(10-90%)=0.25·ln9≈0.5493s，2%调节时间=0.25·ln50≈0.978s，无超调。避开 Simscape Electrical（本机仅装未授权），仅用 R2020b 自带 Simulink 基本块。"
+  },
+  "sim": {
+    "StopTime": "3",
+    "Solver": "ode45",
+    "RelTol": "1e-6"
+  },
+  "blocks": [
+    {"type": "Step", "name": "Step", "position": [30, 90, 90, 118],
+     "params": {"Time": "0", "Before": "0", "After": "1", "SampleTime": "0"}},
+    {"type": "Sum", "name": "Sum", "position": [130, 85, 165, 125],
+     "params": {"Inputs": "+-", "IconShape": "round"}},
+    {"type": "Gain", "name": "Kp", "position": [200, 88, 250, 122],
+     "params": {"Gain": "1"}},
+    {"type": "TransferFcn", "name": "Plant", "position": [290, 80, 370, 130],
+     "params": {"Numerator": "[1]", "Denominator": "[0.5 1]"}},
+    {"type": "Scope", "name": "Scope", "position": [440, 70, 480, 100], "params": {}},
+    {"type": "Terminator", "name": "Term", "position": [200, 190, 240, 215], "params": {}}
+  ],
+  "lines": [
+    ["Step/1", "Sum/1"],
+    ["Sum/1", "Kp/1"],
+    ["Kp/1", "Plant/1"],
+    ["Plant/1", "Sum/2"],
+    ["Plant/1", "Scope/1"],
+    ["Kp/1", "Term/1"]
+  ],
+  "outputs": [
+    {"name": "y", "block": "Plant", "port": 1}
+  ],
+  "acceptance": [
+    {"metric": "final_value", "signal": "y", "op": "approx", "value": 0.5, "tol": 0.002},
+    {"metric": "overshoot_pct", "signal": "y", "op": "lte", "value": 0.5},
+    {"metric": "rise_time_s", "signal": "y", "op": "approx", "value": 0.5493, "tol": 0.05},
+    {"metric": "settling_time_s", "signal": "y", "op": "lte", "value": 1.2}
+  ]
+}

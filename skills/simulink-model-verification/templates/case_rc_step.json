@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "name": "RC 一阶电路阶跃响应 Simulink 导出数据校验（G(s)=1/(0.5s+1)）",
+    "notes": "CSV 为合成数据：解析解 1-exp(-2t) + 幅值 0.0015 的确定性测量噪声（采样 0.01 s，0~3 s）。工程使用时把 Simulink To Workspace/Scope 导出的 CSV 放到同目录并改 signal.file。时间常数 τ=RC=0.5 s → 理论上升时间 0.5·ln9=1.0986 s，2%调节时间 0.5·ln50=1.956 s，超调 0。"
+  },
+  "signal": {
+    "file": "rc_step_response.csv",
+    "time_col": "time",
+    "value_col": "y"
+  },
+  "reference": {
+    "model": "transfer_function",
+    "num": [
+      1.0
+    ],
+    "den": [
+      0.5,
+      1.0
+    ],
+    "input": {
+      "type": "step",
+      "amplitude": 1.0,
+      "t_step": 0.0
+    }
+  },
+  "evaluation": {
+    "thresholds": {
+      "rmse_max": 0.005,
+      "max_abs_error_max": 0.01,
+      "relative_rmse_max": 0.01,
+      "overshoot_pct_max": 1.0,
+      "rise_time_s_min": 1.05,
+      "rise_time_s_max": 1.15,
+      "settling_time_s_max": 2.1,
+      "steady_state_rel_error_max": 0.01
+    }
+  },
+  "step_metrics": {
+    "enabled": true,
+    "band_pct": 2.0
+  }
+}
