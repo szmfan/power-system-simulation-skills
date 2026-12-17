@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Simulink 无头建模：算例 JSON -> .m 建模脚本 -> 静态校验 ->（可选）matlab -batch 实跑。
 
-定位：面向 MATLAB R2020b 等旧版本、不依赖 MATLAB MCP Server 的离线建模流程。
+定位：面向 MATLAB R2025b（当前默认）与 R2020b，不依赖 MATLAB MCP Server 的离线建模流程。
 输入是一个“模型规格”JSON（块表 + 连线表 + 输出信号 + 验收判据），脚本负责：
   1. 端口元数校验（Step=0入1出、Sum 按 Inputs 串、TransferFcn=1入1出 …）、重名/重叠/参数安全检查；
   2. 生成可独立运行的 .m 脚本（new_system / add_block / add_line / save_system / sim / writetable）；
@@ -339,7 +339,7 @@ def lint_model_script(text):
     if re.search(r"^\s*function\b", text, flags=re.M):
         violations.append("脚本内不要定义局部 function（run() 下易与匿名函数重名冲突）")
     if "fontsize" in text.lower():
-        violations.append("MaskDisplay 的 text 不支持 fontsize（R2020b 整条不渲染）")
+        violations.append("MaskDisplay 的 text 不支持 fontsize（R2020b/R2025b 整条不渲染）")
     if re.search(r"patch\s*\(", text):
         violations.append("掩膜绘图不要用 patch（图标中显示 ???），改用 plot 闭环")
     if re.search(r"plot\s*\([^)]*'[krgbcmyw]'", text):
@@ -372,7 +372,7 @@ def analyze_spec(raw, outdir):
         {"name": "layout_no_overlap", "passed": len(overlaps) == 0, "value": overlaps,
          "criterion": "用户块 Position 矩形互不重叠"},
         {"name": "script_lint", "passed": len(lint) == 0, "value": lint,
-         "criterion": "生成脚本通过 R2020b 无头建模 lint（无 try/catch、无局部函数、有 Dirty/close 收尾）"},
+         "criterion": "生成脚本通过无头建模 lint（R2020b/R2025b：无 try/catch、无局部函数、有 Dirty/close 收尾）"},
     ]
     return {"spec": spec, "script": script, "checks": checks,
             "passed": all(c["passed"] for c in checks)}
@@ -391,12 +391,12 @@ def find_matlab(explicit=None):
     w = shutil.which("matlab")
     if w:
         cands.append(w)
-    for root in (r"D:/Matlab 2020b/bin/matlab.exe", r"C:/Program Files/MATLAB"):
-        if root.endswith(".exe"):
-            cands.append(root)
-        elif os.path.isdir(root):
-            for d in sorted(os.listdir(root), reverse=True):
-                cands.append(os.path.join(root, d, "bin", "matlab.exe"))
+    # 默认优先最新版本（本机默认 R2025b）；Program Files 下按版本号倒序，再退回旧版安装目录
+    mroot = r"C:/Program Files/MATLAB"
+    if os.path.isdir(mroot):
+        for d in sorted(os.listdir(mroot), reverse=True):
+            cands.append(os.path.join(mroot, d, "bin", "matlab.exe"))
+    cands.append(r"D:/Matlab 2020b/bin/matlab.exe")
     for c in cands:
         if c and os.path.isfile(c):
             return c
@@ -668,7 +668,7 @@ def run_selftest():
                 "detail": "violations=%d: %s" % (len(viol), "; ".join(viol)[:300])})
 
     # 6) MATLAB 命令构造与日志解析
-    cmd = build_matlab_command(r"D:/Matlab 2020b/bin/matlab.exe", r"C:/tmp/a/b.m", r"C:/tmp/a/log.txt")
+    cmd = build_matlab_command(r"C:/Program Files/MATLAB/R2025b/bin/matlab.exe", r"C:/tmp/a/b.m", r"C:/tmp/a/log.txt")
     ok_cmd = (cmd[1] == "-batch" and cmd[2] == "run('C:/tmp/a/b.m')" and "-logfile" in cmd)
     parsed = parse_matlab_log("Warning: x\n错误使用 add_line\nSIMULINK_MODEL_OK\n")
     out.append({"name": "matlab_command_and_log_parse",

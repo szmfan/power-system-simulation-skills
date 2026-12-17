@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.1] - 2026-12-17
+
+### Changed
+
+- 默认 MATLAB 版本改为 **R2025b**（`C://Program Files\MATLAB\R2025b\bin\matlab.exe`，`25.2.0.2998904`），R2020b 保留为兼容版本；`simulink-headless-modeling` 的 `find_matlab` 默认探测顺序改为：`--matlab-exe` → `MATLAB_EXE` → `PATH` → `C:/Program Files/MATLAB/*`（版本号倒序取最新）→ `D:/Matlab 2020b`。
+- 三个 Simulink 技能的 `SKILL.md`、`references/verification.md`、模板说明统一改为「R2025b 默认 + R2020b 兼容」口径（版本号升至 1.1.0）；`README.md`、`docs/simulink-ecosystem.md` 同步更新。
+- 修正 `simulink-mask-drawing` 文档中模板 `display_chars` 记录：272 → 273。
+
+### Verified
+
+- `simulink-headless-modeling / case_rc_step.json` 在 R2025b 实跑：`executed=true, passed=true`（10/10 checks），终值 0.499997、超调 0.0001%、上升 0.55081 s、调节 1.02741 s，与 R2020b 结果到小数点后 5 位一致。
+- `simulink-mask-drawing / case_voltage_loop_icon.json` 在 R2025b 实机应用生成的 MaskDisplay 并导出 PNG：日志 `MATLAB 25.2.0.2998904 (R2025b)`、`MASK_DISPLAY_OK`，无警告，图标与 R2020b 一致。
+- `scripts/validate_repo.py` 在更新后离线校验仍 8/8 PASS。
+
 ## [1.1.0] - 2026-12-17
 
 ### Added

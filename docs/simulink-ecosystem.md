@@ -1,6 +1,6 @@
 # Simulink 相关 Skill 生态速览
 
-> 检索日期：2026-12-17。仅作选型参考，不构成本仓库的依赖；本仓库的 Simulink 技能均为 R2020b 兼容、离线可校验的独立实现。
+> 检索日期：2026-12-17。仅作选型参考，不构成本仓库的依赖；本仓库的 Simulink 技能以 R2025b（本机默认）为主、兼容 R2020b，均为离线可校验的独立实现。
 
 ## 官方与社区已有技能
 
@@ -16,12 +16,12 @@
 
 | 技能 | 解决的问题 | 与上述生态的关系 |
 |---|---|---|
-| `simulink-headless-modeling` | R2020b 下用 `matlab -batch` 无头生成 .slx；算例 JSON → .m 脚本 → 静态 lint →（有 MATLAB 时）实跑回传指标与验收 | 不依赖 MCP Server；对官方 toolkit 的「MCP + R2023a+」路线做低版本离线兜底 |
-| `simulink-mask-drawing` | 用 MaskDisplay 的 plot/text/port_label 画子系统图标/单画布电路图，规避 R2020b 的 `color('k')` 无效、`text` 不支持 fontsize、中文渲染成 `???` 等坑 | 官方 toolkit 未覆盖 mask 图标绘制；面向论文插图级单画布绘制 |
+| `simulink-headless-modeling` | R2025b（默认）/R2020b 下用 `matlab -batch` 无头生成 .slx；算例 JSON → .m 脚本 → 静态 lint →（有 MATLAB 时）实跑回传指标与验收 | 不依赖 MCP Server；对官方 toolkit 的「MCP + R2023a+」路线做低版本离线兜底 |
+| `simulink-mask-drawing` | 用 MaskDisplay 的 plot/text/port_label 画子系统图标/单画布电路图，规避 `color('k')` 无效、`text` 不支持 fontsize、中文渲染成 `???` 等坑（R2020b 实测、R2025b 复测通过） | 官方 toolkit 未覆盖 mask 图标绘制；面向论文插图级单画布绘制 |
 | `simulink-model-verification` | 把 Simulink 导出 CSV 与独立 Python 状态空间/RK4 参考解交叉验证，并计算阶跃响应指标与判据 | 独立于 Simulink 的「第二实现」校验，可发现模型连线/参数/单位错误 |
 
 ## 选用建议
 
-- 本机 MATLAB 为 **R2020b**、无 MCP Server、Simscape Electrical 仅装未授权：优先用本仓库 3 个技能（纯标准库 Python + 可选 `matlab -batch`；没有 MATLAB 也能做静态校验与 .m 交付）。
+- 本机默认 MATLAB 为 **R2025b**（仍兼容 R2020b）、无 MCP Server（Simscape Electrical 未确认授权）：优先用本仓库 3 个技能（纯标准库 Python + 可选 `matlab -batch`；没有 MATLAB 也能做静态校验与 .m 交付）。
 - 升级到 R2023a+ 并接入 MATLAB MCP Server 后：可并用官方 `building-simulink-models`（模型结构最佳实践）与本仓库的 `simulink-model-verification`（独立数值校验）。
 - 三个技能的推荐串联：`simulink-headless-modeling --run-matlab` 生成并仿真 → 把 `outputs.csv` 交给 `simulink-model-verification` 做独立数值复核；图标类需求用 `simulink-mask-drawing` 生成并粘贴到 `set_param(blk,'MaskDisplay',md)`。

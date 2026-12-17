@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Simulink 掩膜图标 / 单画布电路图：MaskDisplay 生成与语法校验（R2020b 兼容）。
+"""Simulink 掩膜图标 / 单画布电路图：MaskDisplay 生成与语法校验（R2020b/R2025b 兼容）。
 
 输入一个绘图规格 JSON（ports + draw 操作序列），输出可读的 MaskDisplay 文本与可直接粘贴/运行的
-MATLAB set_param 片段。针对 R2020b 的实测限制做静态校验：
+MATLAB set_param 片段。针对 R2020b 实测、并在 R2025b 复测确认的限制做静态校验：
   - plot 只接受数值参数（颜色必须用单独命令 color('k')，不能写 plot(x,y,'k')）；
   - text(x,y,'str') 只接受 3 个参数（不支持 fontsize，否则整条文字不渲染）；
   - 不要使用 patch（图标会显示 ???）；
@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 ALLOWED_COLORS = set("krgbcmyw")
-# R2020b 实测：color('k') 这类单字母会报 "Invalid argument passed to the 'color' drawing command"，
+# R2020b 实测（R2025b 沿用同一 lint 规则）：color('k') 这类单字母会报 "Invalid argument passed to the 'color' drawing command"，
 # 必须用完整颜色名。
 COLOR_NAMES = {"k": "black", "r": "red", "g": "green", "b": "blue",
                "c": "cyan", "m": "magenta", "y": "yellow", "w": "white"}
@@ -100,7 +100,7 @@ def normalize_spec(raw):
             hint = ""
             low = {str(k).lower() for k in extra}
             if "fontsize" in low:
-                hint = "；R2020b 的 text 不接受 fontsize（整条文字不渲染），字号只能靠块级 FontSize"
+                hint = "；R2020b/R2025b 的 mask text 不接受 fontsize（整条文字不渲染），字号只能靠块级 FontSize"
             elif kind == "plot" and ({"color", "colour", "style", "linestyle"} & low):
                 hint = "；MaskDisplay 的 plot 只接受数值参数，颜色请用单独的 {\"op\":\"color\",\"value\":\"k\"}"
             raise CaseError("draw[%d] (%s) 含不支持的键 %s%s" % (i, kind, sorted(extra), hint))
@@ -173,7 +173,7 @@ PORT_RE = re.compile(r"^port_label\('(input|output)',(\d+),'((?:[^']|'')*)'\);$"
 
 
 def lint_mask_display(display):
-    """对 MaskDisplay 文本做语法与 R2020b 兼容性检查，返回问题列表。"""
+    """对 MaskDisplay 文本做语法与 R2020b/R2025b 兼容性检查，返回问题列表。"""
     issues = []
     in_seen, out_seen = 0, 0
     for raw_line in display.splitlines():
@@ -185,7 +185,7 @@ def lint_mask_display(display):
             continue
         if s.startswith("color("):
             if not COLOR_RE.match(s):
-                issues.append("color 命令须用完整颜色名 color('black');（R2020b 不支持 color('k') 单字母）: %s" % s[:60])
+                issues.append("color 命令须用完整颜色名 color('black');（R2020b/R2025b 不支持 color('k') 单字母）: %s" % s[:60])
         elif s.startswith("plot("):
             m = PLOT_RE.match(s)
             if not m:
@@ -209,13 +209,13 @@ def lint_mask_display(display):
                 issues.append("plot 两坐标数组长度需相等且 >=2（当前 %d vs %d）: %s" % (nx, ny, s[:60]))
         elif s.startswith("text("):
             if "fontsize" in s.lower():
-                issues.append("text 不支持 fontsize（R2020b 整条文字不渲染）: %s" % s[:60])
+                issues.append("text 不支持 fontsize（R2020b/R2025b 整条文字不渲染）: %s" % s[:60])
             elif not TEXT_RE.match(s):
                 issues.append("text 只接受 3 个参数 text(x,y,'str');: %s" % s[:60])
             else:
                 txt = TEXT_RE.match(s).group(3)
                 if any(ord(ch) > 127 for ch in txt):
-                    issues.append("掩膜内非 ASCII 文字（中文等）在 R2020b 会渲染成 ???，请改用英文或把标注移到块外: %s" % s[:60])
+                    issues.append("掩膜内非 ASCII 文字（中文等）在 R2020b 会渲染成 ???（R2025b 仍按 ASCII-only 校验），请改用英文或把标注移到块外: %s" % s[:60])
         elif s.startswith("port_label("):
             m = PORT_RE.match(s)
             if not m:
@@ -297,7 +297,7 @@ def run_selftest():
     out.append({"name": "icon_generation_and_checks", "passed": bool(ok),
                 "detail": "stats=%s checks=%s" % (res["stats"], [(c["name"], c["passed"]) for c in res["checks"]])})
 
-    # 2) text 带 fontsize 必须报错并给出 R2020b 提示
+    # 2) text 带 fontsize 必须报错并给出 fontsize 提示
     bad = _base_spec()
     bad["draw"][2]["fontsize"] = 12
     try:

@@ -2,7 +2,7 @@
   "meta": {
     "name": "RC 电路比例反馈阶跃响应（Kp=1 闭环，纯 Simulink 信号级块）",
     "model_name": "rc_step_model",
-    "notes": "被控对象（RC 串联电路）开环 G(s)=1/(RCs+1)，R=1Ω、C=0.5F → 1/(0.5s+1)；比例反馈 Kp=1 后闭环 Y/U = Kp·G/(1+Kp·G) = 0.5/(0.25s+1)：终值 0.5，上升时间(10-90%)=0.25·ln9≈0.5493s，2%调节时间=0.25·ln50≈0.978s，无超调。避开 Simscape Electrical（本机仅装未授权），仅用 R2020b 自带 Simulink 基本块。"
+    "notes": "被控对象（RC 串联电路）开环 G(s)=1/(RCs+1)，R=1Ω、C=0.5F → 1/(0.5s+1)；比例反馈 Kp=1 后闭环 Y/U = Kp·G/(1+Kp·G) = 0.5/(0.25s+1)：终值 0.5，上升时间(10-90%)=0.25·ln9≈0.5493s，2%调节时间=0.25·ln50≈0.978s，无超调。避开 Simscape Electrical（本机仅装未授权），仅用 Simulink 自带基本块（R2025b 与 R2020b 通用）。"
   },
   "sim": {
     "StopTime": "3",

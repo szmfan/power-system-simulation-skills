@@ -1,13 +1,13 @@
 ---
 name: simulink-headless-modeling
-version: 1.0.0
+version: 1.1.0
 display_name: Simulink 无头建模与仿真
 display_name_en: Simulink Headless Modeling
-description: "用算例 JSON 描述 Simulink 模型（块表+连线表+输出+验收判据），生成不依赖 MATLAB MCP Server 的 .m 建模脚本，做端口元数/重名/重叠/注入/脚本 lint 静态校验，并在本机有 MATLAB 时以 matlab -batch 无头建模、仿真、导出 CSV 并自动验收。面向 MATLAB R2020b 等旧版本、Simscape Electrical 仅装未授权时用纯 Simulink 信号级块搭建控制/电路/电力环节模型。当用户需要 Simulink 建模、自动搭模型、无头批量跑仿真、生成 .slx、step 响应验收、R2020b 兼容的 Simulink 脚本时使用。Headless Simulink model generation (JSON spec -> .m script -> static lint -> optional matlab -batch run with acceptance checks), no MCP server required."
-description_zh: "用算例 JSON 描述 Simulink 模型（块表+连线表+输出+验收判据），生成不依赖 MATLAB MCP Server 的 .m 建模脚本，做端口元数/重名/重叠/注入/脚本 lint 静态校验，并在本机有 MATLAB 时以 matlab -batch 无头建模、仿真、导出 CSV 并自动验收。面向 MATLAB R2020b 等旧版本场景。"
-description_en: "Headless Simulink modeling from a JSON model spec: validates block/line arity, generates a self-contained MATLAB script (new_system/add_block/add_line/save_system/sim/writetable), lints it for known R2020b pitfalls, and optionally runs matlab -batch to build .slx, export outputs.csv and evaluate acceptance metrics."
+description: "用算例 JSON 描述 Simulink 模型（块表+连线表+输出+验收判据），生成不依赖 MATLAB MCP Server 的 .m 建模脚本，做端口元数/重名/重叠/注入/脚本 lint 静态校验，并在本机有 MATLAB 时以 matlab -batch 无头建模、仿真、导出 CSV 并自动验收。面向 MATLAB R2025b（本机默认）与 R2020b 等版本，在无 MATLAB MCP Server、Simscape Electrical 不可用时用纯 Simulink 信号级块搭建控制/电路/电力环节模型。当用户需要 Simulink 建模、自动搭模型、无头批量跑仿真、生成 .slx、step 响应验收、R2025b/R2020b 兼容的 Simulink 脚本时使用。Headless Simulink model generation (JSON spec -> .m script -> static lint -> optional matlab -batch run with acceptance checks), no MCP server required."
+description_zh: "用算例 JSON 描述 Simulink 模型（块表+连线表+输出+验收判据），生成不依赖 MATLAB MCP Server 的 .m 建模脚本，做端口元数/重名/重叠/注入/脚本 lint 静态校验，并在本机有 MATLAB 时以 matlab -batch 无头建模、仿真、导出 CSV 并自动验收。面向 MATLAB R2025b（默认）/R2020b 等版本场景。"
+description_en: "Headless Simulink modeling from a JSON model spec: validates block/line arity, generates a self-contained MATLAB script (new_system/add_block/add_line/save_system/sim/writetable), lints it for known R2020b/R2025b pitfalls, and optionally runs matlab -batch to build .slx, export outputs.csv and evaluate acceptance metrics."
 category: simulink-simulation
-tags: [Simulink, 无头建模, matlab-batch, R2020b, 自动建模, 阶跃响应, 验收判据, Simulink仿真]
+tags: [Simulink, 无头建模, matlab-batch, R2025b, R2020b, 自动建模, 阶跃响应, 验收判据, Simulink仿真]
 author: szmfan
 agent_created: true
 ---
@@ -24,13 +24,13 @@ agent_created: true
 4. **可选实跑**：`--run-matlab` 时自动定位本机 MATLAB，用 `matlab -batch "run('x.m')" -logfile` 无头执行，读 `outputs.csv` 算阶跃指标并按 `acceptance` 判定。
    无 MATLAB 时仍交付完整可运行的 .m 与静态校验结果（`executed=false`），不谎称已实机验证。
 
-设计面向 **R2020b** 等旧版本（不依赖 MATLAB MCP Server 与 R2023a+ 新 API），只用经典函数；Simscape Electrical 仅装未授权时用纯 Simulink 信号级块（传递函数/积分器/增益/求和）等效电路或控制环节。
+设计面向 **R2025b（当前默认）与 R2020b**：不依赖 MATLAB MCP Server 与 R2023a+ 新 API，只用经典函数（new_system/add_block/add_line/sim），因此跨版本通用；Simscape Electrical 不可用时用纯 Simulink 信号级块（传递函数/积分器/增益/求和）等效电路或控制环节。
 
 ## 适用场景
 
 **适合：**
 - 用脚本/JSON 规格无头搭建控制回路、RC/RL/RLC 等效传递函数、PID 闭环等 .slx 模型；
-- 服务器/命令行批量生成并仿真模型（R2020b `matlab -batch`），导出统一格式的 `outputs.csv`；
+- 服务器/命令行批量生成并仿真模型（R2025b 默认、兼容 R2020b，`matlab -batch`），导出统一格式的 `outputs.csv`；
 - 给模型设置数值验收判据（终值、超调、上升时间、调节时间）并自动判定；
 - 已有模型结构（块表）但不想手点 GUI 的复现场景。
 
@@ -60,7 +60,7 @@ agent_created: true
 
 **支持的块与端口元数**：
 
-| type | 库路径（R2020b） | 输入×输出 | 备注 |
+| type | 库路径（R2020b/R2025b 通用） | 输入×输出 | 备注 |
 |---|---|---|---|
 | Step / Constant / Clock / Ramp / SineWave / Ground / Inport | `simulink/Sources/*` | 0×1 | 源 |
 | Outport / Terminator / Scope | `simulink/Sinks/*` | 1×0 | 汇 |
@@ -88,7 +88,7 @@ agent_created: true
 | `--case` / `--out` | CLI | — | 规格 JSON / 结果 JSON |
 | `--emit-m <path>` | CLI | 临时目录 | 把生成的 .m 落盘（.slx、outputs.csv、matlab.log 写到同目录） |
 | `--run-matlab` | CLI | 关 | 调用 MATLAB 实跑；未找到 MATLAB 时 `matlab_available` 判失败 |
-| `--matlab-exe` | CLI | 自动探测 | 显式指定 `matlab.exe`；也读环境变量 `MATLAB_EXE`，再查 PATH，再查 `D:/Matlab 2020b/bin/matlab.exe`、`C:/Program Files/MATLAB/*/bin/matlab.exe` |
+| `--matlab-exe` | CLI | 自动探测 | 显式指定 `matlab.exe`；也读环境变量 `MATLAB_EXE`，再查 PATH，再查 `C:/Program Files/MATLAB/*/bin/matlab.exe`（版本号倒序，默认取最新，如 R2025b），最后退回 `D:/Matlab 2020b/bin/matlab.exe` |
 | `--timeout` | CLI | 420 s | MATLAB 超时（冷启动常 30~90 s） |
 | `--selftest` | CLI | — | 内置自检 |
 | `sim.*` | 算例 | `StopTime=10` | 写入 `set_param(mdl, ...)` |
@@ -105,7 +105,7 @@ agent_created: true
 ```bash
 # 仅静态校验（无 MATLAB 也可）
 python scripts/simulink_modeling.py --case templates/case_rc_step.json --out result.json --emit-m out/rc_build.m
-# 实跑（本机 R2020b 已验证）
+# 实跑（本机默认 R2025b 已验证；R2020b 同样通过）
 python scripts/simulink_modeling.py --case templates/case_rc_step.json --out result.json --emit-m out/rc_build.m --run-matlab
 ```
 
@@ -123,7 +123,7 @@ python scripts/simulink_modeling.py --case templates/case_rc_step.json --out res
    | `matlab_command_and_log_parse` | 生成的 `matlab -batch run('…') -logfile …` 命令格式正确；日志解析出 `SIMULINK_MODEL_OK` 与"错误使用"行 |
    | `acceptance_evaluation` | 三条验收判据中 `approx`/`lte` 通过、超限的 `lte` 失败 |
 
-2. **模板实机验证（MATLAB R2020b，`D:\Matlab 2020b\bin\matlab.EXE`）**：`templates/case_rc_step.json`（6 块 6 线，RC 对象 `1/(0.5s+1)` + Kp=1 比例反馈，闭环 `0.5/(0.25s+1)`，StopTime 3 s，ode45）：
+2. **模板实机验证（默认 MATLAB R2025b，`C:\Program Files\MATLAB\R2025b\bin\matlab.exe`；兼容 R2020b，`D:\Matlab 2020b\bin\matlab.exe`）**：`templates/case_rc_step.json`（6 块 6 线，RC 对象 `1/(0.5s+1)` + Kp=1 比例反馈，闭环 `0.5/(0.25s+1)`，StopTime 3 s，ode45）：
 
    | 指标 | 理论值（闭环 `0.5/(0.25s+1)`） | 实测（Simulink→CSV） | 验收判据 |
    |---|---|---|---|
@@ -132,14 +132,14 @@ python scripts/simulink_modeling.py --case templates/case_rc_step.json --out res
    | 上升时间 10–90% | 0.25·ln9 = 0.5493 s | 0.55081 s | approx 0.5493 ±0.05 s |
    | 调节时间 ±2% | 0.25·ln50 = 0.978 s | 1.02741 s | ≤ 1.2 s |
 
-   实跑记录：`matlab_run` returncode=0、日志 `SIMULINK_MODEL_OK`、生成 `rc_step_model.slx` 与 `outputs.csv`（约 2.1 KB），`executed=true, passed=true`。未装 MATLAB 的机器上该模板只走静态校验（`passed=true, executed=false`）。
+   实跑记录：R2025b（25.2.0.2998904）与 R2020b 均 `matlab_run` returncode=0、日志 `SIMULINK_MODEL_OK`、生成 `rc_step_model.slx` 与 `outputs.csv`，`executed=true, passed=true`；两版本指标到小数点后 5 位完全一致（终值 0.499997、超调 0.0001%、上升 0.55081 s、调节 1.02741 s）。未装 MATLAB 的机器上该模板只走静态校验（`passed=true, executed=false`）。
 
-3. **公式、判据与 R2020b 坑清单**见 `references/verification.md`。
+3. **公式、判据与版本坑清单（R2025b/R2020b 实测）**见 `references/verification.md`。
 
 ## 依赖
 
 - Python 3.8+；仅标准库（`argparse, csv, json, math, os, re, shutil, subprocess, sys, tempfile, pathlib`）。
-- MATLAB/Simulink **可选**：仅 `--run-matlab` 时需要（R2020b 实测通过；R2016b+ 理论上可用，未逐一验证）；无需 MATLAB MCP Server、无需 Simscape/Simscape Electrical 授权。
+- MATLAB/Simulink **可选**：仅 `--run-matlab` 时需要（R2025b 与 R2020b 实测通过；R2016b+ 理论上可用，未逐一验证）；无需 MATLAB MCP Server、无需 Simscape/Simscape Electrical 授权。
 
 ## 常见陷阱
 
@@ -148,7 +148,7 @@ python scripts/simulink_modeling.py --case templates/case_rc_step.json --out res
 - **不要用 `try/catch` 包 `add_block/set_param`**：它会把"参数名写错/枚举非法"静默吞掉，留下能编译但物理错误的模型；让 MATLAB 直接报错。
 - **无头脚本收尾**：末尾必须 `set_param(mdl,'Dirty','off'); close_system(mdl,0);`，否则 `-batch` 退出会报 `Cannot close the model ... because it has been changed`。
 - **Cold start 时间**：`matlab -batch` 冷启动 30~90 s，超时默认 420 s；同一 MATLAB 进程内连续跑多个算例可自己封装外层循环。
-- **模块路径以 R2020b 为准**：`Transfer Fcn`、`PID Controller`、`Sine Wave` 等库路径与块名不同（块名带空格）；换版本前先用 `--emit-m` 检查生成脚本。
+- **模块路径按实测版本核对**：`Transfer Fcn`、`PID Controller`、`Sine Wave` 等库路径与块名不同（块名带空格）；R2025b 与 R2020b 的块库路径在本技能的块表中通用，但新增块或跨大版本时先用 `--emit-m` 检查生成脚本。
 - **静态通过 ≠ 实跑通过**：块参数名的拼写/取值范围只有 MATLAB 才知道；交付前有 MATLAB 就加 `--run-matlab`。
 
 ## 目录结构
@@ -156,7 +156,7 @@ python scripts/simulink_modeling.py --case templates/case_rc_step.json --out res
 ```
 simulink-headless-modeling/
 ├── SKILL.md
-├── references/verification.md      块元数表、生成脚本结构、R2020b 实测记录与坑
+├── references/verification.md      块元数表、生成脚本结构、R2025b/R2020b 实测记录与坑
 ├── scripts/simulink_modeling.py    规格校验 + .m 生成 + lint + MATLAB 运行 + 自检
-└── templates/case_rc_step.json     RC 比例反馈阶跃响应模板（R2020b 实跑通过）
+└── templates/case_rc_step.json     RC 比例反馈阶跃响应模板（R2025b/R2020b 实跑通过）
 ```
