@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "name": "5-bus 10 kV radial feeder with distributed PV (hosting capacity & LVRT example)",
+    "base_mva": 10.0,
+    "base_kv": 10.0,
+    "frequency_hz": 50.0,
+    "notes": "Teaching/verification example. Replace line data and limits with project data before engineering use. Zbase = 10 kV^2 / 10 MVA = 10 ohm."
+  },
+  "settings": {
+    "vmax_pu": 1.07,
+    "vmin_pu": 0.95,
+    "tol_pu": 1e-09,
+    "max_iter": 80,
+    "branch_loading_limit_pct": 100.0,
+    "hosting_search_max_mw": 20.0,
+    "hosting_scale_max": 200.0,
+    "hosting_tol_scale": 0.0001
+  },
+  "buses": [
+    {"id": 1, "name": "Substation 10 kV", "type": "slack", "vm_pu": 1.0, "pd_mw": 0.0, "qd_mvar": 0.0},
+    {"id": 2, "name": "Bus 2", "type": "pq", "pd_mw": 0.4, "qd_mvar": 0.15},
+    {"id": 3, "name": "Bus 3", "type": "pq", "pd_mw": 0.5, "qd_mvar": 0.18},
+    {"id": 4, "name": "Bus 4 (feeder end)", "type": "pq", "pd_mw": 0.6, "qd_mvar": 0.22},
+    {"id": 5, "name": "Bus 5 (lateral end)", "type": "pq", "pd_mw": 0.3, "qd_mvar": 0.1}
+  ],
+  "branches": [
+    {"from": 1, "to": 2, "r_pu": 0.02, "x_pu": 0.03, "rating_mva": 30.0},
+    {"from": 2, "to": 3, "r_pu": 0.025, "x_pu": 0.035, "rating_mva": 30.0},
+    {"from": 3, "to": 4, "r_pu": 0.03, "x_pu": 0.04, "rating_mva": 30.0},
+    {"from": 2, "to": 5, "r_pu": 0.03, "x_pu": 0.04, "rating_mva": 30.0}
+  ],
+  "pv": [
+    {"id": "PV1", "bus": 5, "rated_mw": 1.0, "q_mode": "unity"},
+    {"id": "PV2", "bus": 4, "rated_mw": 0.8, "q_mode": "volt_var", "q_rated_mvar": 0.5,
+     "v_q_curve": [[0.92, 0.44], [0.98, 0.0], [1.02, 0.0], [1.08, -0.44]]}
+  ],
+  "lvrt": {
+    "curve": [[0.0, 0.15], [0.2, 0.625], [0.9, 2.0]],
+    "reactive_k": 1.5,
+    "max_reactive_pu": 1.05,
+    "events": [
+      {"id": "grid_dip_pass", "points": [[0.0, 1.0], [0.02, 0.2], [0.32, 0.2], [0.35, 1.0], [0.8, 1.0]]},
+      {"id": "grid_dip_fail", "points": [[0.0, 1.0], [0.02, 0.2], [0.82, 0.2], [0.85, 1.0], [1.2, 1.0]]}
+    ]
+  }
+}

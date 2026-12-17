@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "name": "WSCC 9-bus classical transient stability (3-machine, 3-phase fault at bus 7)",
+    "base_mva": 100.0,
+    "frequency_hz": 60.0,
+    "model": "classical",
+    "notes": "Classical second-order model: constant E' behind X'd, loads converted to constant impedance, Kron reduction to internal generator buses. H values are given on 100 MVA system base for teaching/verification; replace with project data for engineering studies."
+  },
+  "buses": [
+    {"id": 1, "type": "slack", "vm_pu": 1.04, "va_deg": 0.0, "gen_mw": 0.0},
+    {"id": 2, "type": "pv", "vm_pu": 1.025, "va_deg": 0.0, "gen_mw": 163.0},
+    {"id": 3, "type": "pv", "vm_pu": 1.025, "va_deg": 0.0, "gen_mw": 85.0},
+    {"id": 4, "type": "pq", "pd_mw": 0.0, "qd_mvar": 0.0},
+    {"id": 5, "type": "pq", "pd_mw": 90.0, "qd_mvar": 30.0},
+    {"id": 6, "type": "pq", "pd_mw": 0.0, "qd_mvar": 0.0},
+    {"id": 7, "type": "pq", "pd_mw": 100.0, "qd_mvar": 35.0},
+    {"id": 8, "type": "pq", "pd_mw": 0.0, "qd_mvar": 0.0},
+    {"id": 9, "type": "pq", "pd_mw": 125.0, "qd_mvar": 50.0}
+  ],
+  "branches": [
+    {"from": 1, "to": 4, "r_pu": 0.0, "x_pu": 0.0576, "b_pu": 0.0, "tap": 1.0},
+    {"from": 4, "to": 5, "r_pu": 0.017, "x_pu": 0.092, "b_pu": 0.158, "tap": 1.0},
+    {"from": 5, "to": 6, "r_pu": 0.039, "x_pu": 0.17, "b_pu": 0.358, "tap": 1.0},
+    {"from": 3, "to": 6, "r_pu": 0.0, "x_pu": 0.0586, "b_pu": 0.0, "tap": 1.0},
+    {"from": 6, "to": 7, "r_pu": 0.0119, "x_pu": 0.1008, "b_pu": 0.209, "tap": 1.0},
+    {"from": 7, "to": 8, "r_pu": 0.0085, "x_pu": 0.072, "b_pu": 0.149, "tap": 1.0},
+    {"from": 8, "to": 2, "r_pu": 0.0, "x_pu": 0.0625, "b_pu": 0.0, "tap": 1.0},
+    {"from": 8, "to": 9, "r_pu": 0.032, "x_pu": 0.161, "b_pu": 0.306, "tap": 1.0},
+    {"from": 9, "to": 4, "r_pu": 0.01, "x_pu": 0.085, "b_pu": 0.176, "tap": 1.0}
+  ],
+  "generators": [
+    {"id": "G1", "bus": 1, "H_s": 23.64, "D_pu": 0.0, "xd_prime_pu": 0.0608, "pm_pu": null},
+    {"id": "G2", "bus": 2, "H_s": 6.4, "D_pu": 0.0, "xd_prime_pu": 0.1198, "pm_pu": null},
+    {"id": "G3", "bus": 3, "H_s": 3.01, "D_pu": 0.0, "xd_prime_pu": 0.1813, "pm_pu": null}
+  ],
+  "fault": {
+    "bus": 7,
+    "zf_pu": 0.001,
+    "t_fault_s": 1.0,
+    "t_clear_s": 1.1,
+    "clear_mode": "trip_branch",
+    "trip_branch": [6, 7]
+  },
+  "simulation": {
+    "t_end_s": 5.0,
+    "dt_s": 0.005,
+    "traj_stride": 20
+  },
+  "criteria": {
+    "max_angle_diff_deg": 180.0
+  }
+}

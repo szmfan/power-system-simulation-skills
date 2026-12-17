@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "name": "SMIB equal-area validation case (terminal bolted fault)",
+    "base_mva": 100.0,
+    "frequency_hz": 50.0,
+    "model": "smib",
+    "notes": "Pe_pre=1.6*sin(delta) pu; terminal fault Pe_fault=0; post-fault line trip X_post=0.9 pu; Pm=0.9 pu; H=5 s; D=0. Analytic CCT approx 0.188 s."
+  },
+  "smib": {
+    "E_pu": 1.2,
+    "V_inf_pu": 1.0,
+    "X_pre_pu": 0.6,
+    "X_fault_pu": 1000000.0,
+    "X_post_pu": 0.9,
+    "Pm_pu": 0.9,
+    "H_s": 5.0,
+    "D_pu": 0.0
+  },
+  "fault": {
+    "t_fault_s": 1.0,
+    "t_clear_s": 1.1,
+    "zf_pu": 0.0
+  },
+  "simulation": {
+    "t_end_s": 6.0,
+    "dt_s": 0.002,
+    "traj_stride": 25
+  },
+  "criteria": {
+    "max_angle_diff_deg": 180.0
+  }
+}

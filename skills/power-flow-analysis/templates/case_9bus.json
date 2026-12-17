@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "name": "WSCC 9-bus benchmark (Anderson & Fouad / MATPOWER case9)",
+    "base_mva": 100.0,
+    "frequency_hz": 60.0,
+    "notes": "public benchmark data; 3 machines, 3 loads, 9 buses, 100 MVA base"
+  },
+  "settings": {
+    "tol": 1e-08,
+    "max_iter": 30,
+    "vmin_pu": 0.9,
+    "vmax_pu": 1.1,
+    "enforce_q_limits": true
+  },
+  "buses": [
+    {"id": 1, "name": "Bus 1 (slack)", "type": "slack", "vm_pu": 1.04, "va_deg": 0.0, "base_kv": 345.0, "gen_mw": 0.0, "qmax_mvar": 300.0, "qmin_mvar": -300.0},
+    {"id": 2, "name": "Bus 2 (PV)", "type": "pv", "vm_pu": 1.025, "va_deg": 0.0, "base_kv": 345.0, "gen_mw": 163.0, "qmax_mvar": 300.0, "qmin_mvar": -300.0},
+    {"id": 3, "name": "Bus 3 (PV)", "type": "pv", "vm_pu": 1.025, "va_deg": 0.0, "base_kv": 345.0, "gen_mw": 85.0, "qmax_mvar": 300.0, "qmin_mvar": -300.0},
+    {"id": 4, "name": "Bus 4", "type": "pq", "pd_mw": 0.0, "qd_mvar": 0.0, "base_kv": 345.0},
+    {"id": 5, "name": "Bus 5 load", "type": "pq", "pd_mw": 90.0, "qd_mvar": 30.0, "base_kv": 345.0},
+    {"id": 6, "name": "Bus 6", "type": "pq", "pd_mw": 0.0, "qd_mvar": 0.0, "base_kv": 345.0},
+    {"id": 7, "name": "Bus 7 load", "type": "pq", "pd_mw": 100.0, "qd_mvar": 35.0, "base_kv": 345.0},
+    {"id": 8, "name": "Bus 8", "type": "pq", "pd_mw": 0.0, "qd_mvar": 0.0, "base_kv": 345.0},
+    {"id": 9, "name": "Bus 9 load", "type": "pq", "pd_mw": 125.0, "qd_mvar": 50.0, "base_kv": 345.0}
+  ],
+  "branches": [
+    {"from": 1, "to": 4, "r_pu": 0.0, "x_pu": 0.0576, "b_pu": 0.0, "tap": 1.0, "rating_mva": 250.0},
+    {"from": 4, "to": 5, "r_pu": 0.017, "x_pu": 0.092, "b_pu": 0.158, "tap": 1.0, "rating_mva": 250.0},
+    {"from": 5, "to": 6, "r_pu": 0.039, "x_pu": 0.17, "b_pu": 0.358, "tap": 1.0, "rating_mva": 250.0},
+    {"from": 3, "to": 6, "r_pu": 0.0, "x_pu": 0.0586, "b_pu": 0.0, "tap": 1.0, "rating_mva": 250.0},
+    {"from": 6, "to": 7, "r_pu": 0.0119, "x_pu": 0.1008, "b_pu": 0.209, "tap": 1.0, "rating_mva": 250.0},
+    {"from": 7, "to": 8, "r_pu": 0.0085, "x_pu": 0.072, "b_pu": 0.149, "tap": 1.0, "rating_mva": 250.0},
+    {"from": 8, "to": 2, "r_pu": 0.0, "x_pu": 0.0625, "b_pu": 0.0, "tap": 1.0, "rating_mva": 250.0},
+    {"from": 8, "to": 9, "r_pu": 0.032, "x_pu": 0.161, "b_pu": 0.306, "tap": 1.0, "rating_mva": 250.0},
+    {"from": 9, "to": 4, "r_pu": 0.01, "x_pu": 0.085, "b_pu": 0.176, "tap": 1.0, "rating_mva": 250.0}
+  ]
+}

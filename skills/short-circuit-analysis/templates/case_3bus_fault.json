@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "name": "3-bus 110/10.5 kV example for short-circuit screening",
+    "base_mva": 100.0,
+    "frequency_hz": 50.0,
+    "notes": "bus1 grid source (5000 MVA, R/X=0.1); line 1-2; transformer 2-3 (40 MVA, uk=10.5%). Transformer zero-sequence impedance set equal to positive sequence (grounded-wye simplification). Replace with project data before design use."
+  },
+  "buses": [
+    {"id": 1, "name": "Grid injection 110 kV", "base_kv": 110.0, "voltage_factor_c": 1.1},
+    {"id": 2, "name": "110 kV substation bus", "base_kv": 110.0, "voltage_factor_c": 1.1},
+    {"id": 3, "name": "10.5 kV busbar", "base_kv": 10.5, "voltage_factor_c": 1.1}
+  ],
+  "branches": [
+    {"from": 1, "to": 2, "r_pu": 0.02, "x_pu": 0.08, "b_pu": 0.0, "tap": 1.0,
+     "zero_seq": true, "r0_pu": 0.06, "x0_pu": 0.24, "b0_pu": 0.0},
+    {"from": 2, "to": 3, "r_pu": 0.005, "x_pu": 0.2625, "b_pu": 0.0, "tap": 1.0,
+     "zero_seq": true, "r0_pu": 0.005, "x0_pu": 0.2625, "b0_pu": 0.0}
+  ],
+  "sources": [
+    {"name": "External grid", "bus": 1, "sc_mva": 5000.0, "r_over_x": 0.1,
+     "x0_over_x1": 1.0, "x2_over_x1": 1.0}
+  ],
+  "faults": [
+    {"name": "Bus2 3-phase", "bus": 2, "type": "3ph", "zf_pu": 0.0},
+    {"name": "Bus2 single-line-ground", "bus": 2, "type": "slg", "zf_pu": 0.0},
+    {"name": "Bus2 line-line", "bus": 2, "type": "ll", "zf_pu": 0.0},
+    {"name": "Bus2 double-line-ground", "bus": 2, "type": "llg", "zf_pu": 0.0},
+    {"name": "Bus3 3-phase", "bus": 3, "type": "3ph", "zf_pu": 0.0},
+    {"name": "Bus3 single-line-ground", "bus": 3, "type": "slg", "zf_pu": 0.0}
+  ]
+}

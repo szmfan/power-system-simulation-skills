@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "name": "Composite load: static ZIP measurements + ERL voltage-dip response",
+    "base_mva": 10.0,
+    "frequency_hz": 50.0,
+    "notes": "Measurements synthesized from P=0.35V^2+0.25V+0.40, Q=0.50V^2+0.20V+0.30 with small noise (teaching/verification data). ERL parameters are typical aggregate-load values; replace with field measurements or literature values for engineering use."
+  },
+  "settings": {
+    "fit_max_rmse_pu": 0.02,
+    "fit_min_r2": 0.98,
+    "erl_step_rel_tol": 0.02
+  },
+  "static_fit": {
+    "v0_pu": 1.0,
+    "measurements": [
+      {
+        "v_pu": 0.85,
+        "p_pu": 0.86813,
+        "q_pu": 0.83114
+      },
+      {
+        "v_pu": 0.875,
+        "p_pu": 0.88694,
+        "q_pu": 0.85586
+      },
+      {
+        "v_pu": 0.9,
+        "p_pu": 0.9056,
+        "q_pu": 0.88406
+      },
+      {
+        "v_pu": 0.925,
+        "p_pu": 0.93237,
+        "q_pu": 0.91426
+      },
+      {
+        "v_pu": 0.95,
+        "p_pu": 0.95521,
+        "q_pu": 0.94296
+      },
+      {
+        "v_pu": 0.975,
+        "p_pu": 0.97363,
+        "q_pu": 0.96978
+      },
+      {
+        "v_pu": 1.0,
+        "p_pu": 1.0,
+        "q_pu": 0.998
+      },
+      {
+        "v_pu": 1.025,
+        "p_pu": 1.02681,
+        "q_pu": 1.02978
+      },
+      {
+        "v_pu": 1.05,
+        "p_pu": 1.04654,
+        "q_pu": 1.06296
+      },
+      {
+        "v_pu": 1.075,
+        "p_pu": 1.07157,
+        "q_pu": 1.09426
+      },
+      {
+        "v_pu": 1.1,
+        "p_pu": 1.1014,
+        "q_pu": 1.12406
+      },
+      {
+        "v_pu": 1.125,
+        "p_pu": 1.12399,
+        "q_pu": 1.15586
+      },
+      {
+        "v_pu": 1.15,
+        "p_pu": 1.14762,
+        "q_pu": 1.19114
+      }
+    ]
+  },
+  "dynamic_erl": {
+    "v0_pu": 1.0,
+    "p0_pu": 1.0,
+    "q0_pu": 0.4,
+    "alpha_s": 1.5,
+    "alpha_t": 0.5,
+    "T_p_s": 60.0,
+    "beta_s": 2.0,
+    "beta_t": 0.8,
+    "T_q_s": 40.0,
+    "v_event": [
+      [
+        0.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.02,
+        0.8
+      ],
+      [
+        2.0,
+        0.8
+      ],
+      [
+        2.02,
+        1.0
+      ],
+      [
+        8.0,
+        1.0
+      ]
+    ],
+    "simulation": {
+      "t_end_s": 8.0,
+      "dt_s": 0.005,
+      "traj_stride": 20
+    }
+  }
+}

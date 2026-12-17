@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+output/
+result.json
+swing.csv
+.pytest_cache/
